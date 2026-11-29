@@ -92,7 +92,9 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 const VAR_NAME = 'API_BASE';
 
-const TARGETS = ['invite/invite.js', 'invite/redeem.js', 'track/track.js'];
+// js/main.js (waitlist join) and waitlist/remove.js (waitlist removal) joined
+// in the V2 website PR, when the waitlist moved from Supabase to the backend.
+const TARGETS = ['invite/invite.js', 'invite/redeem.js', 'track/track.js', 'js/main.js', 'waitlist/remove.js'];
 
 /**
  * The only hosts this site may talk to.
