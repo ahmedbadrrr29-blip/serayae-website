@@ -58,18 +58,23 @@
   function say(tone, msg) {
     el.statusEn.textContent = msg.en;
     el.statusAr.textContent = msg.ar;
-    el.statusBox.className = 'result result-' + tone;
+    el.statusBox.className = 'result ' + (tone === 'ok' ? 'ok' : tone === 'warn' ? 'warn' : 'plain');
     el.statusBox.hidden = false;
   }
 
-  function busy(button, label) {
+  // Buttons hold both languages as static markup (no API text), so their own
+  // markup is saved and restored; the busy label follows the page language.
+  var Lang = window.SerayaeLang || { t: function (en) { return en; } };
+  function busy(button, en, ar) {
     button.disabled = true;
-    button.dataset.label = button.dataset.label || button.textContent;
-    button.textContent = label;
+    button.setAttribute('aria-busy', 'true');
+    if (!button.dataset.saved) button.dataset.saved = button.innerHTML;
+    button.textContent = Lang.t(en, ar);
   }
   function idle(button) {
     button.disabled = false;
-    if (button.dataset.label) button.textContent = button.dataset.label;
+    button.removeAttribute('aria-busy');
+    if (button.dataset.saved) button.innerHTML = button.dataset.saved;
   }
 
   function call(path, body) {
@@ -132,11 +137,11 @@
     },
     unusable: {
       en: "We can't send a code to the number saved in this invitation. Ask them to save your number with the country code (for example +20) and send a new invitation.",
-      ar: 'تعذّر إرسال رمز إلى الرقم المحفوظ في هذه الدعوة. يُرجى طلب حفظ الرقم مع رمز الدولة (مثل +20) وإرسال دعوة جديدة.'
+      ar: 'تعذّر إرسال رمز إلى الرقم المحفوظ في هذه الدعوة. يُرجى طلب حفظ الرقم مع رمز الدولة (مثل \u2068+20\u2069) وإرسال دعوة جديدة.'
     },
     tooMany: {
       en: 'Too many codes were sent to this number. Wait 15 minutes, then try again.',
-      ar: 'تم إرسال عدد كبير من الرموز إلى هذا الرقم. يُرجى الانتظار 15 دقيقة ثم المحاولة مرة أخرى.'
+      ar: 'تم إرسال عدد كبير من الرموز إلى هذا الرقم. المحاولة ممكنة بعد ١٥ دقيقة.'
     },
     codeDown: {
       en: "We couldn't send the code right now. Try again in a minute.",
@@ -144,19 +149,19 @@
     },
     sent: {
       en: 'Code sent to the number this invitation was made for. Check WhatsApp first, then your text messages.',
-      ar: 'تم إرسال الرمز إلى الرقم المرتبط بهذه الدعوة. يُرجى التحقق من واتساب أولًا، ثم الرسائل النصية.'
+      ar: 'تم إرسال الرمز إلى الرقم المرتبط بهذه الدعوة. يصل الرمز عبر واتساب أولًا، ثم الرسائل النصية.'
     },
     enterCode: {
       en: 'Enter the code you received. It is 4 to 8 digits.',
-      ar: 'يُرجى إدخال الرمز المستلَم، وهو من 4 إلى 8 أرقام.'
+      ar: 'يلزم إدخال الرمز المستلَم، وهو من ٤ إلى ٨ أرقام.'
     },
     wrongCode: {
       en: "That code didn't work, so nothing has changed. Check it, or send a new one.",
       ar: 'الرمز غير صحيح، ولم يتغيّر شيء. يُرجى التحقق منه أو طلب رمز جديد.'
     },
     full: {
-      en: 'The person who invited you already has the most guardians their plan allows. They need to remove one first. Your invitation stays open; try again after they do.',
-      ar: 'وصل صاحب الدعوة إلى الحد الأقصى لعدد الأوصياء في خطته، ويلزم حذف أحدهم أولًا. تبقى الدعوة مفتوحة، ويمكن المحاولة مجددًا بعد ذلك.'
+      en: 'The person who invited you already has the most safety contacts their plan allows. They need to remove one first. Your invitation stays open; try again after they do.',
+      ar: 'وصل صاحب الدعوة إلى الحد الأقصى لعدد جهات الأمان في خطته، ويلزم حذف إحداها أولًا. تبقى الدعوة مفتوحة، ويمكن المحاولة مجددًا بعد ذلك.'
     },
     done: function (name) {
       var who = name ? name : 'The person who invited you';
@@ -215,7 +220,7 @@
     if (!token) { say('warn', M.noToken); return; }
 
     inFlight = true;
-    busy(button, 'Sending…');
+    busy(button, 'Sending…', 'جارٍ الإرسال…');
     call('/referrals/invite/code', { token: token }).then(function (res) {
       inFlight = false;
       idle(button);
@@ -241,7 +246,7 @@
     if (!CODE_RE.test(code)) { say('warn', M.enterCode); el.code.focus(); return; }
 
     inFlight = true;
-    busy(el.acceptBtn, 'Checking…');
+    busy(el.acceptBtn, 'Checking…', 'جارٍ التحقق…');
     call('/referrals/invite/confirm', { token: token, code: code }).then(function (res) {
       inFlight = false;
       idle(el.acceptBtn);

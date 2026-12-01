@@ -1,5 +1,5 @@
 /**
- * Serayae — guardian invite handoff.
+ * Serayae — safety-contact invite handoff (V2InviteWeb).
  *
  * The page is already complete and readable with JavaScript switched off. All
  * this file does is take the invite token out of the URL and turn it into
@@ -49,6 +49,10 @@
 
   var SCHEME = 'serayae://invite/';
 
+  /** One language at a time (js/lang.js); English if that script is missing. */
+  var Lang = window.SerayaeLang || { t: function (en) { return en; } };
+  function t(en, ar) { return Lang.t(en, ar); }
+
   /**
    * Accepts /invite/?t=<value> and /invite/<value>, and classifies by shape:
    * returns { kind: 'guardian' | 'referral', value } or null.
@@ -86,7 +90,7 @@
 
     if (guardianView) guardianView.hidden = true;
     referralView.hidden = false;
-    document.title = 'You were invited \u2014 Serayae';
+    document.title = t('You were invited \u00b7 Serayae', 'دعوة للانضمام \u00b7 Serayae');
 
     var echo = document.getElementById('refCodeEcho');
     if (echo) echo.textContent = code;
@@ -141,7 +145,8 @@
 
     button.addEventListener('click', function () {
       button.disabled = true;
-      button.textContent = 'Sending…';
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = t('Sending…', 'جارٍ الإرسال…');
 
       /*
        * Review round 2, site edit 3: the round-1 version was `.then(done, done)`
@@ -157,22 +162,30 @@
        * else says plainly that the request did not go through and offers the retry.
        */
       var succeeded = function () {
-        result.textContent =
+        result.textContent = t(
           'We have asked to stop these messages. Invitations from the person who ' +
           'invited you should stop within a few minutes, for about six months. The ' +
-          'link you were sent still works if you change your mind.';
+          'link you were sent still works if you change your mind.',
+          'تم طلب إيقاف هذه الرسائل. يُفترض أن تتوقف دعوات صاحب الدعوة خلال دقائق، ' +
+          'لمدة ستة أشهر تقريبًا. ويبقى الرابط صالحًا عند تغيير الرأي.');
+        result.className = 'result ok';
         result.hidden = false;
-        button.textContent = 'Request sent';
+        button.removeAttribute('aria-busy');
+        button.textContent = t('Request sent', 'تم إرسال الطلب');
       };
 
       var failed = function () {
-        result.textContent =
+        result.textContent = t(
           'We could not reach Serayae just now, so nothing has been changed. ' +
-          'Please try again in a moment. Ignoring the message also works — an ' +
-          'invitation that is never confirmed grants nobody anything.';
+          'Please try again in a moment. Ignoring the message also works: an ' +
+          'invitation that is never confirmed grants nobody anything.',
+          'تعذّر الوصول إلى Serayae الآن، ولم يتغيّر شيء. المحاولة ممكنة بعد لحظات. ' +
+          'وتجاهل الرسالة كافٍ أيضًا: الدعوة غير المؤكدة لا تمنح أحدًا أي صلاحية.');
+        result.className = 'result warn';
         result.hidden = false;
         button.disabled = false;
-        button.textContent = 'Try again';
+        button.removeAttribute('aria-busy');
+        button.textContent = t('Try again', 'إعادة المحاولة');
       };
 
       try {
@@ -229,17 +242,16 @@
      * that opens the app to nothing.
      */
     openApp.setAttribute('href', '/#waitlist');
-    openApp.textContent = 'This invite link is incomplete';
+    openApp.textContent = t('This invite link is incomplete', 'رابط الدعوة هذا غير مكتمل');
     openApp.setAttribute('aria-disabled', 'true');
-    openApp.style.background = 'transparent';
-    openApp.style.borderColor = 'rgba(245, 242, 236, 0.16)';
-    openApp.style.color = 'rgba(245, 242, 236, 0.7)';
 
     var note = document.createElement('p');
-    note.className = 'note';
-    note.textContent =
-      'Open the full link from the message you received — some apps cut long links short. ' +
-      'The invite itself is still valid.';
+    note.className = 'result warn';
+    note.textContent = t(
+      'Open the full link from the message you received; some apps cut long links short. ' +
+        'The invite itself is still valid.',
+      'يلزم فتح الرابط كاملًا من الرسالة المستلَمة، فبعض التطبيقات تقصّ الروابط الطويلة. ' +
+        'والدعوة نفسها ما زالت صالحة.');
     openApp.parentNode.insertBefore(note, openApp.nextSibling);
   }
 })();

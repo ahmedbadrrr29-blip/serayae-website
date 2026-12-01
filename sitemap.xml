@@ -4,7 +4,7 @@
   <!-- What being a guardian means. Indexable on purpose: an invited guardian
        should be able to read the arrangement before agreeing to it. /invite/ is
        NOT listed here — it carries a token. -->
-  <url><loc>https://serayae.me/guardian</loc><priority>0.8</priority></url>
+  <url><loc>https://serayae.me/get</loc></url>
   <url><loc>https://serayae.me/privacy.html</loc></url>
   <url><loc>https://serayae.me/privacy-ar.html</loc></url>
   <url><loc>https://serayae.me/terms.html</loc></url>
