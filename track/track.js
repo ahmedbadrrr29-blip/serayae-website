@@ -220,10 +220,10 @@
     var e = emergency();
     if (!e.known) return t('Emergency: your local emergency number (112 works on most mobile networks).', 'الطوارئ: رقم الطوارئ المحلي (يعمل ' + dial('112') + ' على معظم شبكات الهاتف المحمول).');
     if (e.police !== e.ambulance) {
-      return t('Emergency numbers in ' + e.country + ': ambulance ' + e.ambulance + ', police ' + e.police + '.',
+      return t('Emergency numbers where you are (' + e.country + '): ambulance ' + e.ambulance + ', police ' + e.police + '.',
         'أرقام الطوارئ في ' + e.country + ': الإسعاف ' + dial(e.ambulance) + '، الشرطة ' + dial(e.police) + '.');
     }
-    return t('Emergency number in ' + e.country + ': ' + e.ambulance + '.', 'رقم الطوارئ في ' + e.country + ': ' + dial(e.ambulance) + '.');
+    return t('Emergency number where you are (' + e.country + '): ' + e.ambulance + '.', 'رقم الطوارئ في ' + e.country + ': ' + dial(e.ambulance) + '.');
   }
 
   function finePrint() {
