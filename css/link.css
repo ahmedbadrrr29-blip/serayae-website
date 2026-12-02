@@ -1,0 +1,155 @@
+/*
+ * Serayae V2 — the pages people open from a link someone sent them:
+ * /track, /invite, /get and the retired /guardian.
+ *
+ * Same tokens as the app (constants/v2.ts). Fonts are self-hosted (OFL, see
+ * /fonts): these pages make no request to any third party, because a font,
+ * tile or beacon request from /track would tell an outside server that
+ * someone is watching an emergency right now.
+ *
+ * One language at a time. Both are in the markup; html[lang] picks which one
+ * shows, and html[dir] flips the layout. SOS red is only for an emergency.
+ */
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 500; font-display: swap; src: url('/fonts/hanken-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 700; font-display: swap; src: url('/fonts/hanken-grotesk-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 800; font-display: swap; src: url('/fonts/hanken-grotesk-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cairo'; font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2066-2069; src: url('/fonts/cairo-arabic-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cairo'; font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2066-2069; src: url('/fonts/cairo-arabic-700-normal.woff2') format('woff2'); }
+
+:root {
+  --ground: #F6FCFA;
+  --surface: #FFFFFF;
+  --soft: #EEF3F0;
+  --forest: #1E3A34;
+  --ink: #4A6962;
+  --muted: #56716B;
+  --mint: #C3E6D6;
+  --mint-soft: #E2F4EC;
+  --link: #2F7A5F;
+  --line: #E3F1EA;
+  --sos: #C8402A;
+  --sos-soft: #FBE3DD;
+  --warn: #7A4A00;
+  --warn-soft: #FDF0D5;
+  --font: 'Hanken Grotesk', 'Cairo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-ar: 'Cairo', 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--forest);
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
+}
+html[lang="ar"] body { font-family: var(--font-ar); font-weight: 400; }
+
+html[lang="ar"] [data-l="en"], html:not([lang="ar"]) [data-l="ar"] { display: none !important; }
+
+.wrap { width: 100%; max-width: 30rem; margin: 0 auto; }
+
+/* Header: the Mint Cloud tile, the wordmark, the other language. */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--forest); text-decoration: none; font-family: 'Hanken Grotesk', var(--font); font-weight: 700; font-size: 16px; }
+.brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
+.lang { font: inherit; font-weight: 700; font-size: 16px; color: var(--link); background: none; border: 0; padding: 10px 4px; min-height: 44px; cursor: pointer; text-decoration: none; }
+.lang:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 10px; }
+
+h1 { font-weight: 800; font-size: 27px; line-height: 1.18; letter-spacing: -0.01em; }
+html[lang="ar"] h1 { font-weight: 700; font-size: 26px; line-height: 1.4; letter-spacing: 0; }
+.sub { color: var(--ink); font-size: 15px; margin-top: 6px; }
+.lede { color: var(--ink); font-size: 16px; margin-top: 10px; }
+
+.label { margin: 22px 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .label { letter-spacing: 0; text-transform: none; font-size: 13.5px; }
+
+/* Rows with an icon: what you get, what was shared. */
+.rows { list-style: none; padding: 0; }
+.rows li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+html[lang="ar"] .rows li { font-weight: 700; }
+.rows li:last-child { border-bottom: 0; }
+.rows svg { width: 24px; height: 24px; flex: none; }
+
+/* Numbered steps. */
+.steps { list-style: none; padding: 0; counter-reset: s; }
+.steps li { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-weight: 700; counter-increment: s; }
+.steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 14px; background: var(--mint-soft); color: var(--forest); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+html[lang="ar"] .steps li::before { content: counter(s, arabic-indic); }
+
+/* Buttons: 56 pt primary, 48 pt secondary, never below 44. */
+.btns { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+.btns.stack { flex-direction: column; }
+.btn {
+  flex: 1 1 0; min-width: 0; min-height: 56px; padding: 14px 20px; border-radius: 28px; border: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font: inherit; font-weight: 800; font-size: 17px; text-decoration: none; cursor: pointer; text-align: center;
+}
+html[lang="ar"] .btn { font-weight: 700; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-primary { background: var(--forest); color: #fff; }
+.btns > .btn-primary { flex-basis: 100%; }
+.btns > .btn-soft { white-space: nowrap; }
+.btn-soft { background: var(--soft); color: var(--forest); }
+.btn-sos { background: var(--sos); color: #fff; }
+.btn-link { background: none; color: var(--link); min-height: 48px; font-size: 16px; }
+.btn[disabled], .btn[aria-busy="true"] { opacity: 0.6; cursor: default; }
+
+.fine { color: var(--muted); font-size: 13.5px; text-align: center; margin-top: 16px; }
+.fine a { color: var(--link); }
+
+/* Status pill: always says what it means, never colour alone. */
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 16px; font-size: 13.5px; font-weight: 800; margin-bottom: 14px; }
+html[lang="ar"] .pill { font-weight: 700; }
+.pill .dot { width: 8px; height: 8px; border-radius: 4px; background: currentColor; }
+.pill.is-alarm { background: var(--sos-soft); color: #8F2A17; }
+.pill.is-live { background: var(--mint-soft); color: #1E5C4C; }
+.pill.is-over { background: var(--soft); color: var(--muted); }
+.pill.is-warn { background: var(--warn-soft); color: var(--warn); }
+
+/* Where they are: a card, not a map (no tile requests from this page). */
+.place { margin-top: 20px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; gap: 14px; align-items: center; }
+.place .pin { width: 52px; height: 52px; border-radius: 26px; background: var(--sos-soft); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.place .pin.calm { background: var(--mint-soft); }
+.place .pin svg { width: 26px; height: 26px; }
+.place b { display: block; font-size: 16.5px; font-weight: 800; }
+html[lang="ar"] .place b { font-weight: 700; }
+.place span { color: var(--ink); font-size: 14.5px; }
+
+.facts { margin-top: 18px; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--muted); }
+.facts dd { font-weight: 800; text-align: end; }
+html[lang="ar"] .facts dd { font-weight: 700; }
+
+/* Forms. */
+.code { width: 100%; min-height: 56px; border-radius: 18px; border: 1.5px solid #C9DDD5; background: var(--surface); color: var(--forest); font: inherit; font-size: 24px; font-weight: 800; letter-spacing: 0.3em; text-align: center; padding: 10px; direction: ltr; }
+.hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.result { margin-top: 16px; padding: 14px 16px; border-radius: 18px; font-weight: 700; }
+.result.ok { background: var(--mint-soft); color: #1E5C4C; }
+.result.warn { background: var(--warn-soft); color: var(--warn); }
+.result.plain { background: var(--surface); border: 1px solid var(--line); color: var(--forest); font-weight: 500; }
+.btn[aria-disabled="true"] { color: var(--muted); pointer-events: none; }
+
+.note { color: var(--muted); font-size: 14px; margin-top: 18px; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0 8px; }
+
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+@media (min-width: 640px) {
+  body { padding-top: 40px; }
+  h1 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Longer label/value pairs read top to bottom on a phone. */
+.facts.stacked div { display: block; }
+.facts.stacked dt { font-size: 13.5px; }
+.facts.stacked dd { text-align: start; margin-top: 2px; }

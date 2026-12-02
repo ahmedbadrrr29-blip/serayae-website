@@ -1,37 +1,36 @@
 /**
- * Serayae — guardian tracking view.
+ * Serayae — the page a safety contact opens from a tracking link (V2Track).
  *
- * Someone in trouble shared a link. This renders what the backend will say about
- * it, and nothing more.
+ * Someone shared a link during an SOS or a Safe Walk. This shows what the
+ * backend says about it, and nothing more.
  *
  * Rules this file holds to:
  *   - The token never leaves this page except as the API path it has to be. It
  *     is not logged, not put in the DOM, not sent to analytics (there is none
- *     here), and it is stripped from the address bar after load so it does not
- *     ride along in a screenshot or a shared browser tab.
+ *     here). It stays in the address bar so a reload still works; the page's
+ *     no-referrer policy and `noopener noreferrer` keep it from travelling.
  *   - Every string the API returns is inserted as text, never as HTML.
- *   - No freshness is claimed that the API does not provide. The location the
- *     backend returns is the user's last known position with no timestamp
- *     attached, so this page says "last known", not "live location".
+ *   - No freshness is claimed that the API does not provide. The location is
+ *     the person's last known position with no timestamp, so this page says
+ *     "last known location", never "live".
+ *   - No map tiles, fonts or scripts from anyone else: a tile request would
+ *     tell an outside server where this person is and that someone is
+ *     watching. "Directions" opens the visitor's own maps app only when tapped.
  *   - Failure is never rendered as calm. If the status cannot be fetched, the
- *     page says so and offers a retry, because a guardian who sees a placid
- *     screen will assume everything is fine.
+ *     page says so and offers a retry.
+ *   - Emergency numbers follow where the VISITOR is (their time zone), from
+ *     the same checked table as the app; anywhere else it says "your local
+ *     emergency number" and dials 112. It never names a number we have not
+ *     checked.
+ *   - One language at a time (js/lang.js); Arabic is gender-neutral, numbers
+ *     to dial stay in Latin digits.
  */
 (function () {
   'use strict';
 
-  // The API origin is FIXED and assigned exactly once. #7 removed a `?api=`
-  // query-param override that turned every tracking link into a token-
-  // exfiltration primitive: ?api=https://attacker.example handed the bearer
-  // token to the attacker in the request path, with no script execution
-  // required — just a crafted link sent to a guardian. Never reintroduce an
-  // origin override here; verify staging backends with a local build instead.
-  //
-  // This is a `var` assigned once and never reassigned, and
-  // .github/scripts/check-api-origin.js enforces exactly that. The mutable
-  // `apiBase` copy that used to live below is gone: #7 deleted the only thing
-  // that ever wrote to it, so it survived as a re-entry point for precisely
-  // the bug that was removed, sitting outside the reach of any check.
+  // The API origin is FIXED and assigned exactly once (see
+  // .github/scripts/check-api-origin.js). Never reintroduce an origin override:
+  // #7 removed a `?api=` parameter that handed tracking tokens to any host.
   var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
 
   var POLL_MS = 15000;          // how often to re-check while the page is open
@@ -42,6 +41,60 @@
   var timer = null;
   var failures = 0;
   var stopped = false;
+  var last = null; // { kind, data } — re-rendered when the language changes
+
+  var Lang = window.SerayaeLang || { get: function () { return 'en'; }, t: function (en) { return en; }, onChange: function () {} };
+  function t(en, ar) { return Lang.t(en, ar); }
+  function isAr() { return Lang.get() === 'ar'; }
+
+  // ── emergency numbers (mirrors the app's utils/emergencyNumbers.ts) ─────────
+
+  var EU = ['Vienna', 'Brussels', 'Sofia', 'Zagreb', 'Nicosia', 'Prague', 'Copenhagen', 'Tallinn', 'Helsinki', 'Paris',
+    'Berlin', 'Athens', 'Budapest', 'Dublin', 'Rome', 'Riga', 'Vilnius', 'Luxembourg', 'Malta', 'Amsterdam', 'Warsaw',
+    'Lisbon', 'Bucharest', 'Bratislava', 'Ljubljana', 'Madrid', 'Stockholm', 'Busingen', 'Mariehamn'];
+  var EU_CODES = { Vienna: 'AT', Brussels: 'BE', Sofia: 'BG', Zagreb: 'HR', Nicosia: 'CY', Prague: 'CZ', Copenhagen: 'DK', Tallinn: 'EE',
+    Helsinki: 'FI', Paris: 'FR', Berlin: 'DE', Busingen: 'DE', Athens: 'GR', Budapest: 'HU', Dublin: 'IE', Rome: 'IT', Riga: 'LV', Vilnius: 'LT',
+    Luxembourg: 'LU', Malta: 'MT', Amsterdam: 'NL', Warsaw: 'PL', Lisbon: 'PT', Bucharest: 'RO', Bratislava: 'SK', Ljubljana: 'SI',
+    Madrid: 'ES', Stockholm: 'SE', Mariehamn: 'FI' };
+  var NUMBERS = {
+    EG: { ambulance: '123', police: '122' },
+    US: { ambulance: '911', police: '911' },
+    CA: { ambulance: '911', police: '911' },
+    GB: { ambulance: '999', police: '999' },
+    SA: { ambulance: '997', police: '999' },
+    AE: { ambulance: '998', police: '999' }
+  };
+  var FALLBACK_DIAL = '112';
+
+  /** The visitor's country from their time zone, or null when we can't tell. */
+  function viewerRegion() {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return null; }
+    if (tz === 'Africa/Cairo') return 'EG';
+    if (tz === 'Asia/Riyadh') return 'SA';
+    if (tz === 'Asia/Dubai') return 'AE';
+    if (tz === 'Europe/London') return 'GB';
+    var city = tz.split('/')[1];
+    if (tz.indexOf('Europe/') === 0 && EU.indexOf(city) !== -1) return EU_CODES[city];
+    if (tz === 'Atlantic/Canary') return 'ES';
+    if (tz === 'Atlantic/Madeira' || tz === 'Atlantic/Azores') return 'PT';
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit)$/.test(tz)) return 'CA';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)$/.test(tz) || tz === 'Pacific/Honolulu') return 'US';
+    return null;
+  }
+
+  function emergency() {
+    var region = viewerRegion();
+    var set = region && (NUMBERS[region] || (EU_CODES && Object.keys(EU_CODES).some(function (k) { return EU_CODES[k] === region; }) ? { ambulance: '112', police: '112' } : null));
+    var country = null;
+    if (set) {
+      try { country = new Intl.DisplayNames([isAr() ? 'ar' : 'en'], { type: 'region' }).of(region); } catch (e) { country = region; }
+    }
+    return { known: !!set, ambulance: set ? set.ambulance : FALLBACK_DIAL, police: set ? set.police : FALLBACK_DIAL, country: country };
+  }
+
+  /** Dial numbers stay in Latin digits, isolated so Arabic text around them reads right. */
+  function dial(n) { return '⁨' + n + '⁩'; }
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -52,26 +105,11 @@
     var params = new URLSearchParams(window.location.search);
     var fromQuery = params.get('t');
     if (fromQuery && UUID_RE.test(fromQuery)) return fromQuery;
-
     var segments = window.location.pathname.split('/').filter(Boolean);
-    var last = segments[segments.length - 1];
-    if (last && UUID_RE.test(last)) return last;
-
+    var lastSeg = segments[segments.length - 1];
+    if (lastSeg && UUID_RE.test(lastSeg)) return lastSeg;
     return null;
   }
-
-  /*
-   * On not scrubbing the token from the address bar.
-   *
-   * The first version of this file removed it after reading, on the theory that
-   * a live-location credential should not sit in the URL. Testing killed that:
-   * once the query is gone, a browser reload has nothing to read and the page
-   * says "we can't find this link". A guardian following an emergency is exactly
-   * the person who WILL pull-to-refresh, and turning their refresh into a dead
-   * end is far worse than the URL being visible in a bar where their messaging
-   * app already shows the same link. So the token stays, and `no-referrer` plus
-   * `noopener noreferrer` keep it from travelling anywhere else.
-   */
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -80,16 +118,39 @@
     return node;
   }
 
-  function clear() {
-    while (view.firstChild) view.removeChild(view.firstChild);
+  var SVG = 'http://www.w3.org/2000/svg';
+  /** Phosphor (regular) path data, drawn inline: no icon font, no request. */
+  var ICON = {
+    pin: 'M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z',
+    phone: 'M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z',
+    nav: 'M237.33,106.21,61.41,41l-.16-.05A16,16,0,0,0,40.9,61.25a1,1,0,0,0,.05.16l65.26,175.92A15.77,15.77,0,0,0,121.28,248h.3a15.77,15.77,0,0,0,15-11.29l.06-.2,21.84-78,78-21.84.2-.06a16,16,0,0,0,.62-30.38ZM149.84,144.3a8,8,0,0,0-5.54,5.54L121.3,232l-.06-.17L56,56l175.82,65.22.16.06Z',
+    retry: 'M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z'
+  };
+  function icon(name, color) {
+    var s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('viewBox', '0 0 256 256');
+    s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(SVG, 'path');
+    p.setAttribute('d', ICON[name]);
+    p.setAttribute('fill', color || 'currentColor');
+    s.appendChild(p);
+    return s;
   }
 
-  /** Only ever called with a plain object of label -> text. */
-  function factList(pairs) {
+  function clear() { while (view.firstChild) view.removeChild(view.firstChild); }
+
+  function pill(text, variant) {
+    var p = el('p', 'pill ' + (variant || ''));
+    p.appendChild(el('span', 'dot'));
+    p.appendChild(el('span', null, text));
+    return p;
+  }
+
+  function facts(pairs) {
     var dl = el('dl', 'facts');
     pairs.forEach(function (pair) {
       if (pair[1] === null || pair[1] === undefined || pair[1] === '') return;
-      var row = el('div', 'fact');
+      var row = el('div');
       row.appendChild(el('dt', null, pair[0]));
       row.appendChild(el('dd', null, pair[1]));
       dl.appendChild(row);
@@ -97,31 +158,27 @@
     return dl;
   }
 
-  /**
-   * Arabic beside English, never instead of it: the person holding this link
-   * may read either, and a guardian in Egypt is likelier to read Arabic. Arabic
-   * copy is gender-neutral and names the person in the third person.
-   */
-  function bi(tag, className, en, ar) {
-    var frag = document.createDocumentFragment();
-    frag.appendChild(el(tag, className, en));
-    var arNode = el(tag === 'h1' ? 'p' : tag, (className ? className + ' ' : '') + 'ar' + (tag === 'h1' ? ' ar-h' : ''), ar);
-    arNode.setAttribute('lang', 'ar');
-    arNode.setAttribute('dir', 'rtl');
-    frag.appendChild(arNode);
-    return frag;
+  function num(n) {
+    try { return new Intl.NumberFormat(isAr() ? 'ar-EG' : 'en-US').format(n); } catch (e) { return String(n); }
   }
 
-  /** "11:42" in the viewer's own clock, or null. */
-  function clockTime(iso, locale) {
+  /** "11:42" in the visitor's clock (Arabic-Indic digits in Arabic), or null. */
+  function clockTime(iso) {
     if (typeof iso !== 'string') return null;
     var d = new Date(iso);
     if (isNaN(d.getTime())) return null;
-    try {
-      return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-      return d.toTimeString().slice(0, 5);
-    }
+    try { return d.toLocaleTimeString(isAr() ? 'ar-EG' : undefined, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return d.toTimeString().slice(0, 5); }
+  }
+
+  function duration(seconds) {
+    if (typeof seconds !== 'number' || !isFinite(seconds) || seconds <= 0) return null;
+    var mins = Math.floor(seconds / 60);
+    if (mins < 1) return t('under a minute', 'أقل من دقيقة');
+    if (mins < 60) return isAr() ? num(mins) + ' دقيقة' : mins + (mins === 1 ? ' minute' : ' minutes');
+    var hrs = Math.floor(mins / 60), rem = mins % 60;
+    return isAr()
+      ? num(hrs) + ' ساعة' + (rem ? ' و' + num(rem) + ' دقيقة' : '')
+      : hrs + (hrs === 1 ? ' hour' : ' hours') + (rem ? ' ' + rem + ' min' : '');
   }
 
   /** Emergency types, named the way a parent would say them. */
@@ -135,39 +192,42 @@
     SOS: ['SOS', 'نداء استغاثة']
   };
 
-  function pill(text, variant) {
-    var p = el('p', 'pill ' + (variant || ''));
-    p.appendChild(el('span', 'dot'));
-    p.appendChild(el('span', null, text));
-    return p;
+  function button(cls, label, iconName, href) {
+    var b = el(href ? 'a' : 'button', 'btn ' + cls);
+    if (href) { b.href = href; } else { b.type = 'button'; }
+    if (iconName) b.appendChild(icon(iconName));
+    b.appendChild(el('span', null, label));
+    return b;
   }
 
-  function humanDuration(seconds) {
-    if (typeof seconds !== 'number' || !isFinite(seconds) || seconds <= 0) return null;
-    var mins = Math.floor(seconds / 60);
-    if (mins < 1) return 'under a minute';
-    if (mins < 60) return mins + (mins === 1 ? ' minute' : ' minutes');
-    var hrs = Math.floor(mins / 60);
-    var rem = mins % 60;
-    return hrs + (hrs === 1 ? ' hour' : ' hours') + (rem ? ' ' + rem + ' min' : '');
+  function directions(loc) {
+    var a = button('btn-primary', t('Directions', 'الاتجاهات'), 'nav',
+      'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(loc.lat + ',' + loc.lng));
+    a.target = '_blank';
+    // noreferrer matters: without it the token travels to Google in the Referer.
+    a.rel = 'noopener noreferrer';
+    return a;
   }
 
-  /**
-   * Enum values arrive SCREAMING_CASE. Naive title-casing renders "SOS" as
-   * "Sos", which looks like a typo on the one screen that has to look
-   * trustworthy, so short all-caps tokens are left alone.
-   */
-  function titleCase(value) {
-    if (typeof value !== 'string' || !value) return null;
-    return value
-      .split('_')
-      .filter(Boolean)
-      .map(function (word, index) {
-        if (word.length <= 3 && word === word.toUpperCase()) return word;
-        var lower = word.toLowerCase();
-        return index === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
-      })
-      .join(' ');
+  /** "Call 123" and, where police is a different number, "Police 122". */
+  function emergencyButtons(container) {
+    var e = emergency();
+    container.appendChild(button('btn-soft', t('Call ', 'اتصال بـ ') + dial(e.ambulance), 'phone', 'tel:' + e.ambulance));
+    if (e.police !== e.ambulance) container.appendChild(button('btn-soft', t('Police ', 'الشرطة ') + dial(e.police), 'phone', 'tel:' + e.police));
+  }
+
+  function emergencyLine() {
+    var e = emergency();
+    if (!e.known) return t('Emergency: your local emergency number (112 works on most mobile networks).', 'الطوارئ: رقم الطوارئ المحلي (يعمل ' + dial('112') + ' على معظم شبكات الهاتف المحمول).');
+    if (e.police !== e.ambulance) {
+      return t('Emergency numbers where you are (' + e.country + '): ambulance ' + e.ambulance + ', police ' + e.police + '.',
+        'أرقام الطوارئ في ' + e.country + ': الإسعاف ' + dial(e.ambulance) + '، الشرطة ' + dial(e.police) + '.');
+    }
+    return t('Emergency number where you are (' + e.country + '): ' + e.ambulance + '.', 'رقم الطوارئ في ' + e.country + ': ' + dial(e.ambulance) + '.');
+  }
+
+  function finePrint() {
+    view.appendChild(el('p', 'fine', t('No sign-in. Only people with this link can see it.', 'بلا تسجيل دخول. يظهر فقط لمن لديه الرابط.')));
   }
 
   // ── render states ──────────────────────────────────────────────────────────
@@ -175,204 +235,137 @@
   function renderActive(data) {
     clear();
     view.setAttribute('aria-busy', 'false');
-
     var isEmergency = data.type === 'emergency';
-    var name = typeof data.userName === 'string' && data.userName.trim() ? data.userName.trim() : 'Someone';
-
-    view.appendChild(
-      isEmergency
-        ? pill('Emergency in progress · طوارئ جارية', 'is-alarm')
-        : pill('Safe Walk in progress · مشوار آمن جارٍ', 'is-live')
-    );
-
-    view.appendChild(
-      isEmergency
-        ? bi('h1', null, name + ' needs help.', name + ' بحاجة إلى مساعدة.')
-        : bi('h1', null, 'Walking with ' + name + '.', 'مشوار آمن مع ' + name + '.')
-    );
-
-    var sentEn = isEmergency ? clockTime(data.startedAt, undefined) : null;
-    var sentAr = isEmergency ? clockTime(data.startedAt, 'ar-EG') : null;
-
-    // Location-less SOS: the first thing a guardian reads says what to do.
-    var noLocationLede = isEmergency && data.locationUnavailable === true;
-    view.appendChild(
-      isEmergency
-        ? bi(
-            'p',
-            'lede',
-            name + ' pressed SOS' + (sentEn ? ' at ' + sentEn : '') + ' and shared this link with you. ' +
-              (noLocationLede ? 'Their location is not available yet, so call them now. ' : '') +
-              'If you think they are in danger now, call 123 for an ambulance or 122 for the police.',
-            'تم إطلاق نداء استغاثة من ' + name + (sentAr ? ' الساعة ' + sentAr : '') + '، وتمت مشاركة هذا الرابط معك. ' +
-              (noLocationLede ? 'الموقع غير متاح بعد، لذا يُرجى الاتصال الآن. ' : '') +
-              'عند الشك في وجود خطر الآن، يُرجى الاتصال بـ 123 للإسعاف أو 122 للشرطة.'
-          )
-        : bi(
-            'p',
-            'lede',
-            name + ' is on a Safe Walk and shared this link with you. It updates while this page is open.',
-            'مشوار آمن جارٍ لـ ' + name + '، وتمت مشاركة هذا الرابط معك. يتم التحديث ما دامت الصفحة مفتوحة.'
-          )
-    );
-
-    var facts = [];
-    if (isEmergency) {
-      var typeLabel = TYPE_LABEL[data.emergencyType];
-      if (typeLabel) facts.push(['Type · النوع', typeLabel[0] + ' · ' + typeLabel[1]]);
-      else if (typeof data.emergencyType === 'string') facts.push(['Type · النوع', titleCase(data.emergencyType)]);
-      if (sentEn) facts.push(['Sent at · وقت الإرسال', sentEn]);
-      // Location-less SOS (basement, metro, GPS off): the server alerted
-      // guardians only. Nearby helpers are asked when the phone gets a fix, so
-      // "none on the way" would hide the reason; say it.
-      var noLocation = data.locationUnavailable === true;
-      if (noLocation) {
-        facts.push(['Location · الموقع', 'Not available yet · غير متاح بعد']);
-      }
-      if (noLocation && data.responderCount === 0) {
-        facts.push([
-          'Helpers · المساعدون',
-          'Not asked yet: no location · لم يتم طلب المساعدة بعد: الموقع غير متاح'
-        ]);
-      } else if (typeof data.responderCount === 'number') {
-        // Only helpers who said "I'm going" are counted (the API stopped
-        // counting paged and declined ones). Zero is said plainly: an empty
-        // row lets someone assume help is already moving.
-        var n = data.responderCount;
-        facts.push([
-          'Helpers · المساعدون',
-          n === 0
-            ? 'None on the way yet · لا يوجد مساعد في الطريق بعد'
-            : n === 1
-            ? '1 verified helper on the way · مساعد موثّق في الطريق'
-            : n + ' verified helpers on the way · ' + n + ' مساعدين موثّقين في الطريق'
-        ]);
-      }
-    } else {
-      facts.push(['Status · الحالة', titleCase(data.status) || 'Active']);
-      var remaining = humanDuration(data.timeRemaining);
-      if (remaining) facts.push(['Expected back in · العودة المتوقعة خلال', remaining]);
-      if (data.escalated === true) facts.push(['Check-in · التأكيد', 'Missed — escalated · لم يتم — تم التصعيد']);
-    }
-    view.appendChild(factList(facts));
-
-    var actions = el('div', 'actions');
-
-    var loc = data.lastLocation;
-    if (loc && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
-      var maps = el('a', 'btn btn-primary', 'Directions · الاتجاهات');
-      maps.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(loc.lat + ',' + loc.lng);
-      maps.target = '_blank';
-      // noreferrer is the one that matters: without it the token travels to
-      // Google in the Referer header.
-      maps.rel = 'noopener noreferrer';
-      actions.appendChild(maps);
-    }
-
-    if (isEmergency) {
-      var amb = el('a', 'btn btn-ghost', 'Call 123 · Ambulance · الإسعاف');
-      amb.href = 'tel:123';
-      actions.appendChild(amb);
-      var pol = el('a', 'btn btn-ghost', 'Call 122 · Police · الشرطة');
-      pol.href = 'tel:122';
-      actions.appendChild(pol);
-    }
-
-    var refresh = el('button', 'btn btn-ghost', 'Refresh now · تحديث');
-    refresh.type = 'button';
-    refresh.addEventListener('click', function () { load(true); });
-    actions.appendChild(refresh);
-    view.appendChild(actions);
-
+    var name = typeof data.userName === 'string' && data.userName.trim() ? data.userName.trim() : t('Someone', 'شخص');
     var first = name.split(' ')[0];
-    if (isEmergency && data.locationUnavailable === true) {
-      view.appendChild(bi(
-        'p',
-        'note',
-        'Their phone could not get a location when the SOS was sent. A position appears here, and nearby helpers are asked, as soon as their phone finds one. This page updates while it is open.',
-        'تعذّر على الهاتف تحديد الموقع عند إطلاق النداء. سيظهر الموقع هنا، وسيتم طلب المساعدة من المتطوعين القريبين، فور تحديد الموقع. يتم التحديث ما دامت الصفحة مفتوحة.'
-      ));
-    } else if (loc && typeof loc.lat === 'number') {
-      view.appendChild(bi(
-        'p',
-        'note',
-        'This is a last known position, not a live trail. It updates while this page is open. The link stops working when ' + first + ' turns it off, or 24 hours after the SOS ends.',
-        'هذا آخر موقع معروف، وليس تتبّعًا مباشرًا. يتم التحديث ما دامت الصفحة مفتوحة. يتوقف الرابط عند إيقافه، أو بعد 24 ساعة من انتهاء النداء.'
-      ));
+    var loc = data.lastLocation && typeof data.lastLocation.lat === 'number' && typeof data.lastLocation.lng === 'number' ? data.lastLocation : null;
+    var noLocation = isEmergency && data.locationUnavailable === true;
+
+    if (isEmergency) {
+      view.appendChild(pill(t('SOS in progress', 'نداء استغاثة جارٍ'), 'is-alarm'));
+      view.appendChild(el('h1', null, t(name + ' pressed SOS', 'نداء استغاثة من ' + name)));
+      var sent = clockTime(data.startedAt);
+      view.appendChild(el('p', 'sub', sent
+        ? t('At ' + sent + ' · shared this link with you', 'الساعة ' + sent + ' · تمت مشاركة هذا الرابط معك')
+        : t('Shared this link with you', 'تمت مشاركة هذا الرابط معك')));
     } else {
-      view.appendChild(bi(
-        'p',
-        'note',
-        'No location available yet. Serayae has not received a position for this session. The status above still updates while this page is open.',
-        'لا يتوفر موقع بعد. لم يصل إلى Serayae أي موقع لهذه الجلسة، وتستمر الحالة أعلاه في التحديث ما دامت الصفحة مفتوحة.'
-      ));
+      view.appendChild(data.escalated === true
+        ? pill(t('Missed a check-in', 'لم يتم التأكيد في الموعد'), 'is-warn')
+        : pill(t('Safe Walk in progress', 'مشوار آمن جارٍ'), 'is-live'));
+      view.appendChild(el('h1', null, t(name + ' is on a Safe Walk', 'مشوار آمن جارٍ لـ ' + name)));
+      var remaining = duration(data.timeRemaining);
+      view.appendChild(el('p', 'sub', remaining
+        ? t('Expected back in ' + remaining, 'العودة المتوقعة خلال ' + remaining)
+        : t('Shared this link with you', 'تمت مشاركة هذا الرابط معك')));
     }
+
+    // Where they are: last known, never "live".
+    var place = el('div', 'place');
+    var pin = el('span', 'pin' + (isEmergency ? '' : ' calm'));
+    pin.appendChild(icon('pin', isEmergency ? '#C8402A' : '#1E5C4C'));
+    place.appendChild(pin);
+    var txt = el('div');
+    if (loc) {
+      txt.appendChild(el('b', null, t('Last known location', 'آخر موقع معروف')));
+      txt.appendChild(el('span', null, t('Updates every 15 seconds while this page is open', 'يتحدث كل ١٥ ثانية ما دامت الصفحة مفتوحة')));
+    } else if (noLocation) {
+      txt.appendChild(el('b', null, t('No location yet', 'لا يتوفر موقع بعد')));
+      txt.appendChild(el('span', null, t('Their phone could not get one when the SOS was sent. Calling them is the fastest way to reach them.',
+        'تعذّر على الهاتف تحديد الموقع عند إطلاق النداء. الاتصال المباشر هو أسرع وسيلة للوصول.')));
+    } else {
+      txt.appendChild(el('b', null, t('Location not shared', 'الموقع غير مُشارَك')));
+      txt.appendChild(el('span', null, t('Serayae has no position to show for this link.', 'لا يوجد لدى Serayae موقع لعرضه لهذا الرابط.')));
+    }
+    place.appendChild(txt);
+    view.appendChild(place);
+
+    var rows = [];
+    if (isEmergency) {
+      var type = TYPE_LABEL[data.emergencyType];
+      if (type) rows.push([t('Type', 'النوع'), t(type[0], type[1])]);
+      // Only helpers who said "I'm going" are counted. Zero is said plainly:
+      // an empty row lets someone assume help is already moving.
+      if (noLocation && data.responderCount === 0) {
+        rows.push([t('Helpers', 'المساعدون'), t('Not asked yet: no location', 'لم يتم الطلب بعد: لا يوجد موقع')]);
+      } else if (typeof data.responderCount === 'number') {
+        var n = data.responderCount;
+        rows.push([t('Helpers', 'المساعدون'), n === 0
+          ? t('None on the way yet', 'لا يوجد مساعد في الطريق بعد')
+          : t(n === 1 ? '1 verified helper on the way' : n + ' verified helpers on the way', n === 1 ? 'مساعد موثّق في الطريق' : num(n) + ' مساعدين موثّقين في الطريق')]);
+      }
+    } else if (data.escalated === true) {
+      rows.push([t('Check-in', 'التأكيد'), t('Missed', 'لم يتم في الموعد')]);
+    }
+    if (rows.length) view.appendChild(facts(rows));
+
+    var btns = el('div', 'btns');
+    if (loc) btns.appendChild(directions(loc));
+    if (isEmergency) emergencyButtons(btns);
+    view.appendChild(btns);
+
+    if (isEmergency) view.appendChild(el('p', 'note', emergencyLine()));
+    view.appendChild(el('p', 'note', isEmergency
+      ? t('The link stops working when ' + first + ' turns it off, or 24 hours after the SOS ends.', 'يتوقف الرابط عند إيقاف المشاركة، أو بعد ٢٤ ساعة من انتهاء النداء.')
+      : t('The link stops working when ' + first + ' turns it off or the walk ends.', 'يتوقف الرابط عند إيقاف المشاركة أو انتهاء المشوار.')));
+    finePrint();
   }
 
-  function renderOver(message) {
+  function renderOver() {
     stop();
     clear();
     view.setAttribute('aria-busy', 'false');
-    view.appendChild(pill('No longer active · لم يعد نشطًا', 'is-over'));
-    view.appendChild(bi('h1', null, 'This link has been turned off.', 'تم إيقاف هذا الرابط.'));
-    view.appendChild(bi(
-      'p',
-      'lede',
-      message ||
-        'The person who shared it has stopped sharing their location, or the link reached its 24-hour limit. Nothing is wrong on your end.',
-      'تم إيقاف مشاركة الموقع، أو انتهت مدة الـ 24 ساعة. لا توجد مشكلة من جهتك.'
-    ));
-    view.appendChild(bi(
-      'p',
-      'lede',
-      'If you are worried about them, contact them directly, or call 123 (ambulance) or 122 (police) if you think they are in danger.',
-      'عند القلق، يُرجى التواصل مباشرة، أو الاتصال بـ 123 للإسعاف أو 122 للشرطة عند الشك في وجود خطر.'
-    ));
+    view.appendChild(pill(t('No longer active', 'لم يعد نشطًا'), 'is-over'));
+    view.appendChild(el('h1', null, t('This link has been turned off', 'تم إيقاف هذا الرابط')));
+    view.appendChild(el('p', 'lede', t('Sharing was stopped, or the link reached its time limit. Nothing is wrong on your end.',
+      'تم إيقاف المشاركة، أو انتهت مدة الرابط. لا توجد مشكلة من جهتك.')));
+    view.appendChild(el('p', 'lede', t('If you are worried, contact them directly, or call the emergency number if you think they are in danger.',
+      'عند القلق، التواصل المباشر هو الأفضل، أو الاتصال برقم الطوارئ عند الشك في وجود خطر.')));
+    var btns = el('div', 'btns');
+    emergencyButtons(btns);
+    view.appendChild(btns);
+    view.appendChild(el('p', 'note', emergencyLine()));
   }
 
   function renderUnknown() {
     stop();
     clear();
     view.setAttribute('aria-busy', 'false');
-    view.appendChild(pill('Link not recognised · رابط غير معروف', 'is-over'));
-    view.appendChild(bi('h1', null, 'We can\u2019t find this link.', 'تعذّر العثور على هذا الرابط.'));
-    view.appendChild(bi(
-      'p',
-      'lede',
-      'It may have been copied incompletely, or it was never a Serayae tracking link. Ask the person to share it again.',
-      'ربما تم نسخ الرابط بشكل ناقص، أو أنه ليس رابط تتبّع من Serayae. يُرجى طلب مشاركته مرة أخرى.'
-    ));
-    var actions = el('div', 'actions');
-    var home = el('a', 'btn btn-ghost', 'Go to serayae.me');
-    home.href = '/';
-    actions.appendChild(home);
-    view.appendChild(actions);
+    view.appendChild(pill(t('Link not recognised', 'رابط غير معروف'), 'is-over'));
+    view.appendChild(el('h1', null, t('We can’t find this link', 'تعذّر العثور على هذا الرابط')));
+    view.appendChild(el('p', 'lede', t('It may have been copied incompletely, or it is not a Serayae tracking link. Ask the person to share it again.',
+      'ربما تم نسخ الرابط بشكل ناقص، أو أنه ليس رابط تتبّع من Serayae. يمكن طلب مشاركته مرة أخرى.')));
+    var btns = el('div', 'btns');
+    btns.appendChild(button('btn-soft', t('Go to serayae.me', 'الذهاب إلى serayae.me'), null, '/'));
+    view.appendChild(btns);
   }
 
   function renderError() {
     clear();
     view.setAttribute('aria-busy', 'false');
-    view.appendChild(pill('Status unavailable · الحالة غير متاحة', 'is-over'));
-    view.appendChild(bi('h1', null, 'We can\u2019t reach Serayae right now.', 'تعذّر الوصول إلى Serayae الآن.'));
-    view.appendChild(bi(
-      'p',
-      'lede',
-      'This does not mean the person is safe, and it does not mean they are not. We simply cannot confirm their status from here.',
-      'هذا لا يعني أن الشخص بأمان، ولا يعني العكس. لا يمكن تأكيد الحالة من هنا فقط.'
-    ));
-    view.appendChild(bi(
-      'p',
-      'lede',
-      'If you are worried, contact them directly, or call 123 (ambulance) or 122 (police).',
-      'عند القلق، يُرجى التواصل مباشرة، أو الاتصال بـ 123 للإسعاف أو 122 للشرطة.'
-    ));
-    var actions = el('div', 'actions');
-    var retry = el('button', 'btn btn-primary', 'Try again · إعادة المحاولة');
-    retry.type = 'button';
+    view.appendChild(pill(t('Status unavailable', 'الحالة غير متاحة'), 'is-warn'));
+    view.appendChild(el('h1', null, t('We can’t reach Serayae right now', 'تعذّر الوصول إلى Serayae الآن')));
+    view.appendChild(el('p', 'lede', t('This does not mean the person is safe, and it does not mean they are not. We cannot confirm their status from here.',
+      'هذا لا يعني أن الشخص بأمان، ولا يعني العكس. لا يمكن تأكيد الحالة من هنا.')));
+    view.appendChild(el('p', 'lede', t('If you are worried, contact them directly, or call the emergency number.',
+      'عند القلق، التواصل المباشر هو الأفضل، أو الاتصال برقم الطوارئ.')));
+    var btns = el('div', 'btns');
+    var retry = button('btn-primary', t('Try again', 'إعادة المحاولة'), 'retry');
     retry.addEventListener('click', function () { failures = 0; load(true); });
-    actions.appendChild(retry);
-    view.appendChild(actions);
+    btns.appendChild(retry);
+    emergencyButtons(btns);
+    view.appendChild(btns);
+    view.appendChild(el('p', 'note', emergencyLine()));
   }
+
+  function render(kind, data) {
+    last = { kind: kind, data: data };
+    if (kind === 'active') renderActive(data);
+    else if (kind === 'over') renderOver();
+    else if (kind === 'unknown') renderUnknown();
+    else renderError();
+  }
+
+  Lang.onChange(function () { if (last) render(last.kind, last.data); });
 
   // ── fetching ───────────────────────────────────────────────────────────────
 
@@ -405,31 +398,24 @@
       .then(function (result) {
         var status = result.status;
         var body = result.body || {};
-
         if (status === 200 && body.success && body.data) {
           failures = 0;
-          renderActive(body.data);
+          render('active', body.data);
           schedule();
           return;
         }
         if (status === 410) {
-          // Revoked and expired both answer 410. The difference does not change
-          // what the reader should do, so both read the same.
-          renderOver();
+          // Revoked and expired both answer 410; what to do is the same.
+          render('over');
           return;
         }
         if (status === 404 || status === 400) {
-          // Only OUR api says "no such link". A 404 from anything else means we
-          // never reached the API at all — and telling a guardian their link is
-          // bad when the service is simply down is the exact false calm this
-          // page exists to avoid. Seen for real: while the site still pointed at
-          // the decommissioned Railway host, every path returned that platform's
-          // {"status":"error","code":404,"message":"Application not found"} —
-          // indistinguishable from a missing link unless the body shape is
-          // checked. The host has moved, but any dead or misconfigured origin
-          // fails the same way, so the check stays.
+          // Only OUR api says "no such link" (success:false + error string). A
+          // 404 from anything else means we never reached the API, and calling
+          // the link bad when the service is down is the false calm this page
+          // exists to avoid.
           if (body && body.success === false && typeof body.error === 'string') {
-            renderUnknown();
+            render('unknown');
             return;
           }
           throw new Error('404 from something that is not the Serayae api');
@@ -438,9 +424,8 @@
       })
       .catch(function () {
         failures += 1;
-        renderError();
-        // Keep trying in the background: a guardian may leave this open while
-        // the network comes back.
+        render('error');
+        // Keep trying: a contact may leave this open while the network returns.
         schedule();
       });
   }
@@ -449,7 +434,7 @@
 
   token = readToken();
   if (!token) {
-    renderUnknown();
+    render('unknown');
     return;
   }
   load(true);
