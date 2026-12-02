@@ -21,9 +21,12 @@
     does not bounce between the two.
   */
   (function () {
+    // Keep an explicit language choice (?lang=ar|en) through the rescue; nothing else.
+    var keepLang = (window.location.search.match(/[?&]lang=(ar|en)(?:&|$)/) || [])[1];
+    var langQ = keepLang ? '&lang=' + keepLang : '';
     var m = window.location.pathname.match(/^\/track\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
     if (m) {
-      window.location.replace('/track/?t=' + m[1] + window.location.hash);
+      window.location.replace('/track/?t=' + m[1] + langQ + window.location.hash);
       return;
     }
 
@@ -46,7 +49,7 @@
     */
     var inv = window.location.pathname.match(/^\/invite\/([a-z0-9]{6,64})\/?$/i);
     if (inv) {
-      window.location.replace('/invite/?t=' + inv[1] + window.location.hash);
+      window.location.replace('/invite/?t=' + inv[1] + langQ + window.location.hash);
       return;
     }
 
