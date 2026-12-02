@@ -34,7 +34,7 @@
 <main class="doc">
   <p class="doc-kicker">Serayae &middot; Legal</p>
   <h1>Privacy Policy</h1>
-  <p class="doc-updated">Last updated: November 27, 2026 &middot; Applies to the Serayae app and this website &middot; <a href="privacy-ar.html" hreflang="ar" lang="ar">العربية</a></p>
+  <p class="doc-updated">Last updated: November 29, 2026 &middot; Applies to the Serayae app and this website &middot; <a href="privacy-ar.html" hreflang="ar" lang="ar">العربية</a></p>
   <div class="doc-emergency" role="note">
     <p>Serayae is a health companion and personal safety app. Serayae is not an emergency service and does not replace your local emergency services &mdash; 122/123/180 in Egypt, 999 in the UK, 911 in the US and Canada, 112 in India and the EU. In life-threatening situations, always call them first. Serayae AI is not a doctor and can make mistakes.</p>
   </div>
@@ -50,12 +50,12 @@
     <dt>Account data</dt><dd>Your name, email address, and date of birth (to confirm you are 18 or older). You sign in with Apple, with Google, or with your email, a password, and a 6-digit code we email to you. Gender is optional.</dd>
     <dt>Phone number (optional)</dt><dd>You can add a phone number in the app. We do not verify it by text message. It is used only so a safety contact or a doctor can call you back, and to match invites someone sent to that number.</dd>
     <dt>Health data (special category)</dt><dd>Only if you give explicit consent: the conditions you choose, symptoms you log and how severe they are, possible triggers, medicines, doses you take, tablets left and refills, mood and energy check-ins, allergies, and emergency notes. You can use Serayae&rsquo;s safety features without giving any health data.</dd>
+    <dt>Apple Health and Health Connect (optional)</dt><dd>Only if you connect them: your sleep, resting heart rate, and heart rate variability (HRV). They are read on your phone to show last night, tick a short-sleep trigger you can untick, and fill in reports you create. Serayae only reads this data: it is never uploaded to our servers, never written back, never used for advertising, and never shared. You can disconnect in the app at any time, or remove access in Apple Health or Health Connect.</dd>
     <dt>Serayae AI</dt><dd>If you turn Serayae AI on: the messages you write and its replies, and, only while &ldquo;Remember things from chats&rdquo; is on, short notes it keeps to help next time (at most 50, never a name, number, email, link, or address).</dd>
     <dt>Precise location</dt><dd>GPS coordinates &mdash; collected only during an SOS and journeys you start, and never continuously in the background outside those. Trips you save for one-tap journeys keep the name, address, and point you saved. Never used for advertising. Never sold.</dd>
     <dt>Safety contacts</dt><dd>Names and phone numbers of the people you invite, whether they accepted, and which of them you picked for each journey.</dd>
     <dt>Emergency records and evidence</dt><dd>Records of emergency events, including their location, timeline, and any evidence you capture (photos, audio, video). During an active emergency, live voice/video sessions may be carried through our real-time provider.</dd>
     <dt>Identity verification data</dt><dd>If you choose to verify your identity: a photo of your government ID and a live selfie. Verification is needed only to post in Community, report an area on the safety map, or help others nearby. SOS never needs it. Stored securely and accessed through time-limited signed links.</dd>
-    <dt>Family safety data</dt><dd>If a parent or legal guardian enables family features: the child&rsquo;s name, live location during monitored sessions, safe zones, and related alerts &mdash; processed only under the parent&rsquo;s or guardian&rsquo;s consent and control.</dd>
     <dt>Device and diagnostic data</dt><dd>Device type, OS version, app version, and error diagnostics used for troubleshooting and reliability. Diagnostics never include health data or Serayae AI messages.</dd>
     <dt>Waitlist data (this website)</dt><dd>Your email address and language preference &mdash; used only to send launch updates. Nothing else.</dd>
   </dl>
@@ -65,6 +65,7 @@
   <dl>
     <dt>Location (precise)</dt><dd>To share your position during an SOS or a journey and to alert nearby members. During an active SOS or journey, location may keep updating while the app is in the background, and stops when it ends.</dd>
     <dt>Camera and microphone</dt><dd>To capture evidence you choose to record, to carry live voice/video during active emergencies, and to take your ID photo and selfie if you choose to verify.</dd>
+    <dt>Apple Health / Health Connect</dt><dd>Read-only access to sleep, resting heart rate, and HRV, only if you choose to connect. You pick what to share on the system screen.</dd>
     <dt>Notifications</dt><dd>To deliver alerts when someone near you or someone you look out for needs help, medicine reminders, and updates about your own sessions.</dd>
   </dl>
   <p>You can revoke any permission in your device settings at any time; related features will stop working, but the rest of the app remains usable.</p>
@@ -81,7 +82,6 @@
     <li>Sending a one-time code by WhatsApp or SMS to someone you invited, so they can accept the invite.</li>
     <li>Generating anonymized incident maps &mdash; locations are aggregated and small clusters are suppressed so individuals are never shown.</li>
     <li>Reviewing identity verification.</li>
-    <li>Operating family safety features for accounts that enable them.</li>
     <li>Diagnosing errors and keeping the service reliable.</li>
     <li>Sending launch updates to the email you gave us on the waitlist.</li>
   </ul>
@@ -100,8 +100,7 @@
     <dt>Cloudinary</dt><dd>Secure storage of evidence media and identity verification images, accessed via expiring signed links.</dd>
     <dt>Sentry</dt><dd>Crash and error diagnostics; reports may include device and request metadata, never health data.</dd>
     <dt>RevenueCat</dt><dd>Subscription management, if and when you purchase a subscription.</dd>
-    <dt>Heroku (Salesforce)</dt><dd>Cloud hosting of our backend and its database, provisioned in the European Union (Ireland). Some operational functions of the platform &mdash; such as database backups and diagnostic tooling &mdash; may be processed in the United States.</dd>
-    <dt>Supabase</dt><dd>Waitlist storage for this website (European Union).</dd>
+    <dt>Heroku (Salesforce)</dt><dd>Cloud hosting of our backend and its database, including the waitlist for this website, provisioned in the European Union (Ireland). Some operational functions of the platform &mdash; such as database backups and diagnostic tooling &mdash; may be processed in the United States.</dd>
     <dt>Cloudflare</dt><dd>DNS, email routing, and privacy-first website analytics for serayae.me &mdash; cookieless and aggregate only; no individual visitors are tracked.</dd>
     <dt>YouTube (Google)</dt><dd>The optional music player on this website streams from YouTube; YouTube sets its own cookies only if you choose to play it.</dd>
   </dl>
@@ -121,16 +120,16 @@
     <li>Health data is kept while your account is active and deleted when you delete your account.</li>
     <li>Emergency records, including their locations and evidence, are retained while your account is active, for your safety history and legal purposes, and are deleted when your account is deleted.</li>
     <li>Account data is deleted when you delete your account.</li>
-    <li>Waitlist emails are deleted on request, and after launch communications end.</li>
+    <li>Waitlist emails are deleted on request (use the link in our email, or write to us), and after launch communications end.</li>
   </ul>
 
   <h2>10. Your rights</h2>
-  <p>Under the Egyptian Personal Data Protection Law and, where applicable, the GDPR, UK GDPR, and other local data-protection laws, you have the right to access your personal data, correct inaccurate data, delete your account and data, and export your data in a portable format. Account deletion is available directly <a href="delete-account.html">in the app and on the web</a>, and removes your personal data as described there.</p>
+  <p>Under the Egyptian Personal Data Protection Law and, where applicable, the GDPR, UK GDPR, and other local data-protection laws, you have the right to access your personal data, correct inaccurate data, delete your account and data, and export your data in a portable format. Account deletion is available directly <a href="delete-account.html">in the app or by email</a>, and removes your personal data as described there.</p>
   <p>Health data is a special category of personal data. We process it only with your explicit consent (GDPR Article 9(2)(a)), which you give in the app before any health data is saved, and separately before you use Serayae AI. During an emergency, we may share your medical information with responders to protect your vital interests (Article 9(2)(c)). You can withdraw either consent at any time, in the app or by emailing <a href="mailto:support@serayae.me">support@serayae.me</a>; we then stop processing that data for that purpose.</p>
   <p>Where the GDPR or UK GDPR applies, we process your other data on these legal bases: your consent (optional features such as the waitlist), performance of our contract with you (operating your account and sessions), protection of vital interests (processing needed during an emergency), and our legitimate interest in keeping the service safe and reliable. You may withdraw consent at any time, and you have the right to lodge a complaint with your local data-protection authority.</p>
 
   <h2>11. Children</h2>
-  <p>Serayae accounts require you to be 18 or older. We do not knowingly collect data from children, with one exception: a parent or legal guardian may enable family safety features for their own child, in which case the child&rsquo;s data described in Section 3 is processed under that parent&rsquo;s or guardian&rsquo;s consent and control, and is deleted with the parent&rsquo;s account.</p>
+  <p>Serayae is for adults 18+ only. You confirm your date of birth when you create an account, and accounts for anyone under 18 are not allowed. We do not knowingly collect data from children; if we learn that an account belongs to someone under 18, we delete it.</p>
 
   <h2>12. Changes to this policy</h2>
   <p>We may update this policy. We will notify you of significant changes through the app and update the date at the top of this page.</p>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  serayae.me/waitlist/remove?t=<token> — the link at the bottom of the one
+  launch email (backend services/launchEmail.ts).
+
+  - Nothing happens on load. Mail scanners open links; only a person pressing
+    the button removes the address.
+  - The server answers the same whether or not the token matched, so this page
+    can't be used to probe who is on the list.
+  - The token is cleared from the address bar once used.
+  - No third-party requests: system fonts, no analytics, no referrer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Serayae — Leave the waitlist</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#F5F8F7" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<style>
+  :root { --ground: #F5F8F7; --forest: #11221B; --ink: #3F5F58; --mint: #BFE5D3; --line: #DCEBE4; --err: #A8321D; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--forest); }
+  body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Geeza Pro', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  main { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 32px 26px; }
+  .brand { font-weight: 800; letter-spacing: .01em; font-size: 15px; color: var(--ink); margin: 0 0 18px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 14px; color: var(--ink); }
+  button { width: 100%; min-height: 54px; border: 0; border-radius: 27px; background: var(--forest); color: #fff; font: inherit; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #2F9E74; outline-offset: 3px; }
+  a { color: var(--forest); font-weight: 600; }
+  .err { color: var(--err); font-weight: 600; }
+  .lang { display: inline-block; margin-top: 18px; font-size: 15px; }
+  [hidden] { display: none !important; }
+  html[dir="rtl"] body { font-family: 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif; line-height: 1.8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #0E1A15; --forest: #EAF6F0; --ink: #B5CEC5; --line: #23362E; --err: #F3A08C; }
+    main { background: #132A24; }
+    button { background: var(--mint); color: #11221B; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Serayae</p>
+  <section data-state="ask">
+    <h1 data-t="ask_title">Leave the waitlist?</h1>
+    <p data-t="ask_body">Your email is erased from the Serayae waitlist and you won't hear from us again.</p>
+    <button type="button" id="remove" data-t="ask_button">Remove my email</button>
+    <p class="err" id="error" role="alert" hidden data-t="error"></p>
+  </section>
+  <section data-state="done" hidden>
+    <h1 data-t="done_title" tabindex="-1">You're off the list</h1>
+    <p data-t="done_body">Your email has been erased. If you change your mind, you can join again at serayae.me.</p>
+    <a href="/" data-t="home">Back to serayae.me</a>
+  </section>
+  <section data-state="missing" hidden>
+    <h1 data-t="missing_title">This link is incomplete</h1>
+    <p data-t="missing_body">Open the link from the email again, or write to support@serayae.me and we'll remove you.</p>
+  </section>
+  <a class="lang" href="#" id="lang" hreflang="ar" lang="ar">العربية</a>
+</main>
+<script src="remove.js"></script>
+</body>
+</html>

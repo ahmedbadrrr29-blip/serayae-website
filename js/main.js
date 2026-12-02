@@ -31,8 +31,11 @@
     } catch (e) { /* storage or URLSearchParams unavailable — nothing to fake */ }
   })();
 
-  const WL_ENDPOINT = 'https://vhtkslliqgbsjuebzhnc.supabase.co/rest/v1/rpc/join_waitlist';
-  const WL_KEY = 'sb_publishable_syI34SUvhcs_miaOEWOUug__ceKRXxu';
+  /* The one waitlist lives in Serayae's own database (backend /api/waitlist,
+     founder decision 26 Nov 2026); Supabase is retired. Same request and answer
+     shape as before. The origin is checked by .github/scripts/check-api-origin.js. */
+  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  const WL_ENDPOINT = API_BASE + '/waitlist/join';
   const WL_TIMEOUT = 8000;
   const SUBMIT_LABEL = 'Request Early Access';
 
@@ -95,8 +98,6 @@
     return fetch(WL_ENDPOINT, {
       method: 'POST',
       headers: {
-        'apikey': WL_KEY,
-        'Authorization': 'Bearer ' + WL_KEY,
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
