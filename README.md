@@ -18,7 +18,7 @@ This repository hosts the public story site, waitlist, store legal disclosures, 
 
 - **Static Site**: Hand-written HTML/CSS/JS, zero framework build step, native scroll.
 - **Hosting**: GitHub Pages behind Cloudflare (DNS, HTTPS, edge caching).
-- **Waitlist**: [Supabase](https://supabase.com) (waitlist table only — **note**: all mobile app & health catalog data lives in `serayae-backend` Prisma/PostgreSQL on Heroku per `ADR-0006`, never in Supabase) + [Resend](https://resend.com).
+- **Waitlist**: `serayae-backend` (`/api/waitlist/join` and `/api/waitlist/remove`, Heroku Postgres) + [Resend](https://resend.com). Supabase is retired. `waitlist/remove.html` is the removal link in the launch email.
 - **Tokenized Public Routes**:
   - `track/`: Zero-login 24-hour revocable live tracking page for active SOS and Go Safely sessions (`POST /api/guardian/link` on `serayae-backend`).
   - `invite/`: Family Circle & Guardian invitation landing page.
@@ -34,6 +34,8 @@ index.html          Public story + founder letter + waitlist
 privacy.html        Privacy policy
 terms.html          Terms of service
 delete-account.html Account deletion (App Store & Google Play requirement)
+*-ar.html           Arabic versions of the legal pages (privacy, terms, delete-account)
+waitlist/remove.html Leave the waitlist (link in the launch email)
 invite/             Guardian & Circle invitation landing page
 track/              Zero-login 24h revocable live tracking page
 404.html            Not-found page

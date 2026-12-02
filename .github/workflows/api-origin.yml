@@ -20,6 +20,8 @@ on:
     paths:
       - 'invite/**'
       - 'track/**'
+      - 'js/main.js'
+      - 'waitlist/**'
       - 'privacy.html' # names the hosting sub-processor and its region
       # The whole scripts tree, not just the entry point: a PR that weakened a
       # helper would otherwise skip this workflow entirely.
