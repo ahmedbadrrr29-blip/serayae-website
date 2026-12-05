@@ -80,6 +80,25 @@ const tag = (policy) => `<meta http-equiv="Content-Security-Policy" content="${p
 
 const write = process.argv.includes('--write');
 let stale = 0;
+// V5 (Dec 2026): every font is self-hosted. No page, stylesheet or script may
+// reach a third-party font or script host, so visitor IPs never leave the site.
+const THIRD_PARTY = /(fontshare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i;
+function assets(dir = ROOT, out = []) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name.startsWith('.') || name === 'node_modules' || name === 'media' || name === 'fonts' || name === 'scripts') continue;
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) assets(p, out);
+    else if (/\.(html|css|js)$/.test(name)) out.push(p);
+  }
+  return out;
+}
+for (const file of assets()) {
+  const hit = fs.readFileSync(file, 'utf8').match(THIRD_PARTY);
+  if (hit) {
+    stale++;
+    console.error(`::error file=${path.relative(ROOT, file)}::loads from a third-party host (${hit[0]}). Self-host it instead.`);
+  }
+}
 for (const file of pages()) {
   const html = fs.readFileSync(file, 'utf8');
   const withoutTag = html.replace(TAG_RE, '');

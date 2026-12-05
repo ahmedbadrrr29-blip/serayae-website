@@ -95,8 +95,11 @@
     var echo = document.getElementById('refCodeEcho');
     if (echo) echo.textContent = code;
 
+    // The V5 referral landing (W5Referral), in the visitor's language.
+    var ar = !!(document.documentElement && document.documentElement.getAttribute('lang') === 'ar');
+    var landing = (ar ? '/ar/r/' : '/r/') + '?ref=' + encodeURIComponent(code);
     var cta = document.getElementById('getSerayae');
-    if (cta) cta.setAttribute('href', '/?ref=' + encodeURIComponent(code) + '#waitlist');
+    if (cta) cta.setAttribute('href', landing);
 
     try {
       window.localStorage.setItem('serayae.ref', code);
@@ -105,6 +108,9 @@
       // carries the code, so nothing is silently lost — and we never pretend
       // more was saved than was.
     }
+
+    // Go straight to the referral landing; this view stays as the fallback.
+    if (typeof window.location.replace === 'function') window.location.replace(landing);
   }
 
   /**
