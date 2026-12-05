@@ -1,0 +1,20 @@
+name: CSP
+
+# Every page carries a Content-Security-Policy meta tag whose inline-script
+# hashes match the page (Sprint 4 audit, finding 21). Edited an inline
+# script? Run `node .github/scripts/csp.js --write` and commit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  csp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Every page has a current CSP
+        run: node .github/scripts/csp.js
