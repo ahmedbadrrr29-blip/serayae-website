@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EZAYp/4RcXbAourmPtKMdv1cAUS94QrMa/AkNnU89jo='; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; img-src 'self' data:; media-src 'self'; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gN9iPQvUFK8gSlGxa4MZDHb0r7GNQ5qbyDBil5PxFfg='; style-src 'self' 'unsafe-inline' https://api.fontshare.com; img-src 'self' data:; media-src 'self'; font-src 'self' https://cdn.fontshare.com; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Serayae — Page not found</title>
 <meta name="robots" content="noindex" />
@@ -68,7 +68,7 @@
       ['preconnect', 'https://api.fontshare.com', true],
       ['preconnect', 'https://cdn.fontshare.com', true],
       ['stylesheet', 'https://api.fontshare.com/v2/css?f[]=boska@700,500&f[]=satoshi@300,400,500&display=swap', false],
-      ['stylesheet', 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap', false]
+      ['stylesheet', '/fonts/google.css', false]
     ].forEach(function (spec) {
       var link = document.createElement('link');
       link.rel = spec[0];

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ 'sha256-GFgbjVMco7bCKrNOMgvYh83L89exarGvJDa3YwScqNY='; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; img-src 'self' data:; media-src 'self'; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ 'sha256-GFgbjVMco7bCKrNOMgvYh83L89exarGvJDa3YwScqNY='; style-src 'self' 'unsafe-inline' https://api.fontshare.com; img-src 'self' data:; media-src 'self'; font-src 'self' https://cdn.fontshare.com; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Serayae — Built For Each Other.</title>
 <meta name="description" content="For thousands of years, a light in the distance meant one thing: someone was there. Serayae is building Human Response Infrastructure." />
@@ -29,17 +29,14 @@
 
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=boska@700,500&f[]=satoshi@300,400,500,700&display=swap" />
 <style>
   /* size-adjusted local fallbacks: the swap to web fonts occupies identical space (CLS fix) */
   @font-face { font-family: 'Boska-fallback'; src: local('Georgia'); size-adjust: 98.5%; }
   @font-face { font-family: 'Satoshi-fallback'; src: local('Arial'); size-adjust: 97.5%; }
 </style>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
 <link href="https://api.fontshare.com/v2/css?f[]=boska@700,500&f[]=satoshi@300,400,500,700&display=swap" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+<link href="/fonts/google.css" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css?v=15" />
 <link rel="stylesheet" href="css/console.css?v=18" />
 <link rel="stylesheet" href="css/media.css?v=18" />
@@ -741,7 +738,6 @@
 </footer>
 
 <!-- ══════════ EASTER-EGG MODALS ══════════ -->
-
 
 <!-- ══════ THE FILM · FULL-BLEED LIGHTBOX ══════ -->
 <div class="modal film-modal" id="filmModal" hidden>
