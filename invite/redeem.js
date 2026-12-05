@@ -139,6 +139,10 @@
       en: "We can't send a code to the number saved in this invitation. Ask them to save your number with the country code (for example +20) and send a new invitation.",
       ar: 'تعذّر إرسال رمز إلى الرقم المحفوظ في هذه الدعوة. يُرجى طلب حفظ الرقم مع رمز الدولة (مثل \u2068+20\u2069) وإرسال دعوة جديدة.'
     },
+    dailyLimit: {
+      en: 'This number has had the most codes allowed today. Try again tomorrow.',
+      ar: 'وصل هذا الرقم إلى الحدّ اليومي للرموز. المحاولة ممكنة غدًا.'
+    },
     tooMany: {
       en: 'Too many codes were sent to this number. Wait 15 minutes, then try again.',
       ar: 'تم إرسال عدد كبير من الرموز إلى هذا الرقم. المحاولة ممكنة بعد ١٥ دقيقة.'
@@ -192,6 +196,8 @@
         return M.unusable;
       case 'INVITE_CODE_RATE_LIMITED':
         return M.tooMany;
+      case 'INVITE_CODE_DAILY_LIMIT':
+        return M.dailyLimit;
       case 'INVITE_CODE_UNAVAILABLE':
         return M.codeDown;
       case 'INVITE_CODE_INVALID':
