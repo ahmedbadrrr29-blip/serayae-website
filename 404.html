@@ -1,13 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EZAYp/4RcXbAourmPtKMdv1cAUS94QrMa/AkNnU89jo='; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; img-src 'self' data:; media-src 'self'; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Serayae — Page not found</title>
-<meta name="robots" content="noindex" />
-<meta name="theme-color" content="#F5F2EC" />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dkos1SldSUcCCB3IQiaE+nhNqZd6Da8lzW0zGu+DKOo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://serayae-api-01118af29270.herokuapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" data-csp="sprint4">
 <script>
   /*
     Tracking-link rescue.
@@ -54,106 +49,29 @@
       return;
     }
 
-    /*
-      Fonts are injected here rather than declared as <link> tags so they do NOT
-      load on the rescue path above. Live testing showed a guardian opening
-      /track/<token> firing requests to Fontshare and Google Fonts on their way
-      through this page. No token reached them — browsers send origin-only
-      Referer cross-origin — but /track/ is deliberately built to make zero
-      third-party requests, and routing through here quietly broke that. The
-      ordinary 404 page still gets its webfonts.
-    */
-    var head = document.head;
-    [
-      ['preconnect', 'https://api.fontshare.com', true],
-      ['preconnect', 'https://cdn.fontshare.com', true],
-      ['stylesheet', 'https://api.fontshare.com/v2/css?f[]=boska@700,500&f[]=satoshi@300,400,500&display=swap', false],
-      ['stylesheet', 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap', false]
-    ].forEach(function (spec) {
-      var link = document.createElement('link');
-      link.rel = spec[0];
-      link.href = spec[1];
-      if (spec[2]) link.crossOrigin = 'anonymous';
-      head.appendChild(link);
-    });
+    // Not a link to forward: this is the 404 page. Show it in Arabic or English
+    // (?lang= first, then this browser's earlier choice, then its language).
+    var lang = keepLang;
+    if (!lang) { try { lang = window.localStorage.getItem('serayae_lang'); } catch (e) { lang = null; } }
+    if (lang !== 'ar' && lang !== 'en') {
+      lang = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+    }
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
   })();
 </script>
-<style>
-  * { margin: 0; box-sizing: border-box; }
-  body {
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #f5f2ec;
-    background-image: radial-gradient(rgba(29, 36, 46, 0.13) 1px, transparent 1px);
-    background-size: 26px 26px;
-    color: #1d242e;
-    font-family: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
-    text-align: center;
-    padding: 2rem;
-  }
-  .lost { max-width: 30rem; }
-  .lantern {
-    width: 44px; height: auto;
-    margin: 0 auto 1.75rem;
-    display: block;
-    color: rgba(29, 36, 46, 0.45);
-  }
-  .lantern .flame {
-    fill: #bd3103;
-    animation: breathe 2.8s ease-in-out infinite;
-    transform-origin: center;
-  }
-  @keyframes breathe {
-    0%, 100% { opacity: 0.55; transform: scale(0.92); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) { .lantern .flame { animation: none; } }
-  .k {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6875rem;
-    letter-spacing: 0.22em;
-    color: rgba(29, 36, 46, 0.55);
-    margin-bottom: 1rem;
-  }
-  h1 {
-    font-family: 'Boska', 'Iowan Old Style', Georgia, serif;
-    font-weight: 700;
-    font-size: clamp(2rem, 7vw, 3.25rem);
-    line-height: 1.08;
-    margin-bottom: 1rem;
-  }
-  p { font-size: 1rem; line-height: 1.6; color: rgba(29, 36, 46, 0.68); margin-bottom: 2rem; }
-  a.home {
-    display: inline-block;
-    padding: 0.85rem 1.6rem;
-    background: #bd3103;
-    color: #f5f2ec;
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border-radius: 2px;
-    transition: background 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  a.home:hover { background: #a82b03; }
-  a.home:focus-visible { outline: 2px solid #bd3103; outline-offset: 3px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Serayae · Page not found</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0d1d18" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/v5.css?v=20261205" />
+<style>html[lang=ar] [data-l=en],html:not([lang=ar]) [data-l=ar]{display:none}</style>
 </head>
-<body>
-<main class="lost">
-  <svg class="lantern" viewBox="0 0 32 40" aria-hidden="true">
-    <g stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round">
-      <path d="M16 2v4" /><path d="M10 6h12" /><path d="M11 6 8.5 33h15L21 6" /><path d="M8.5 33h15" /><path d="M13 36h6" />
-    </g>
-    <circle class="flame" cx="16" cy="21" r="4" />
-  </svg>
-  <p class="k">404 &middot; NO LIGHT AT THIS ADDRESS</p>
-  <h1>This street doesn&rsquo;t exist.</h1>
-  <p>The page you&rsquo;re looking for isn&rsquo;t here &mdash; but the light is still on at home.</p>
-  <a class="home" href="/">Walk back home</a>
+<body class="v5 dark">
+<main>
+<div class="w m e404" data-l="en" dir="ltr" lang="en" style="background:#0d1d18;min-height:844px"><div class="ph" style="height:844px;background-image:url(/media/v5/hero-cloud.jpg);background-size:auto 620px;background-position:50% 0;background-color:#0d1d18"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,19,16,.3) 0,rgba(8,19,16,0) 18%,rgba(8,19,16,0) 42%,rgba(8,19,16,.92) 64%,#0d1d18 72%)"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 20px"><a class="brand" href="/" style="color:#fff;font-size:16.5px;font-weight:600"><img src="/media/v5/mint-cloud.png" alt="" style="width:28px;height:28px;border-radius:0;object-fit:contain"><span class="lat">Serayae</span></a></div><div style="position:absolute;left:20px;right:20px;bottom:36px"><h1 class="h5" style="font-size:42px">This page<br><span class="d">wandered off.</span></h1><div style="font-size:17px;line-height:26px;color:rgba(238,247,243,.8);margin-top:14px">If someone sent you a live link or an invite, ask them to share it again.</div><div style="margin-top:24px"><a class="btn" style="width:100%;background:#fff;color:#06110e" href="/">Go to serayae.me</a></div></div></div></div>
+<div class="w m e404" data-l="ar" dir="rtl" lang="ar" style="background:#0d1d18;min-height:844px"><div class="ph" style="height:844px;background-image:url(/media/v5/hero-cloud.jpg);background-size:auto 620px;background-position:50% 0;background-color:#0d1d18"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,19,16,.3) 0,rgba(8,19,16,0) 18%,rgba(8,19,16,0) 42%,rgba(8,19,16,.92) 64%,#0d1d18 72%)"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 20px"><a class="brand" href="/" style="color:#fff;font-size:16.5px;font-weight:600"><img src="/media/v5/mint-cloud.png" alt="" style="width:28px;height:28px;border-radius:0;object-fit:contain"><span class="lat">Serayae</span></a><a href="?lang=en" hreflang="en" lang="en" style="font-size:14.5px;font-weight:600;color:rgba(255,255,255,.85)">English</a></div><div style="position:absolute;left:20px;right:20px;bottom:36px"><h1 class="h5" style="font-size:40px">هذه الصفحة<br><span class="d">ضلّت الطريق.</span></h1><div style="font-size:17px;line-height:28px;color:rgba(238,247,243,.8);margin-top:14px">عند استلام رابط تتبّع أو دعوة، يمكن طلب مشاركته مرة أخرى.</div><div style="margin-top:24px"><a class="btn" style="width:100%;background:#fff;color:#06110e" href="/">الذهاب إلى <bdi>serayae.me</bdi></a></div></div></div></div>
 </main>
 </body>
 </html>

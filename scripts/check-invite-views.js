@@ -56,10 +56,10 @@ let r = run('https://serayae.me/invite/?t=cade2493');
 check('referral: guardian view hidden', r.els.view.hidden === true);
 check('referral: referral view shown', r.els.referralView.hidden === false);
 check('referral: code echoed', r.els.refCodeEcho.textContent === 'cade2493');
-check('referral: CTA carries ?ref=', r.els.getSerayae.attrs.href === '/?ref=cade2493#waitlist');
+check('referral: CTA goes to the referral landing with ?ref=', r.els.getSerayae.attrs.href === '/r/?ref=cade2493');
 check('referral: code persisted', r.storage['serayae.ref'] === 'cade2493');
 check('referral: no guardian token published', r.published.token === null && r.published.referralCode === 'cade2493');
-check('referral: title recased', r.title === 'You were invited \u2014 Serayae');
+check('referral: title recased', r.title === 'You were invited \u00b7 Serayae');
 
 // Guardian cuid token — existing flow untouched.
 r = run('https://serayae.me/invite/?t=clzq8xw1v0000abcd1234efgh');

@@ -38,7 +38,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var wait = document.getElementById('waitlist');
-    if (wait && safeRef) wait.setAttribute('href', '/?ref=' + encodeURIComponent(safeRef) + '#waitlist');
+    if (wait && safeRef) wait.setAttribute('href', (document.documentElement.getAttribute('lang') === 'ar' ? '/ar/r/' : '/r/') + '?ref=' + encodeURIComponent(safeRef) + '#waitlist');
     ['ios', 'android'].forEach(function (k) {
       var a = document.getElementById('store-' + k);
       if (!a) return;
