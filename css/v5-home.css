@@ -42,7 +42,7 @@
 .x[dir=rtl] .quote{letter-spacing:0;line-height:1.6}
 .x .fine{font-size:14px;line-height:21px;margin-top:18px}
 .x .ob .fine{color:#6f8f84}
-.x .lt .fine{color:#7a9189}
+.x .lt .fine{color:#56716b}
 .x .pg{position:absolute;width:420px;border-radius:5px;box-shadow:0 60px 90px -30px rgba(0,0,0,.85)}
 .x .tag{position:absolute;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border-radius:20px;background:rgba(8,19,16,.72);border:1px solid rgba(127,224,179,.35);color:#eef7f3;font-size:15px;font-weight:700;backdrop-filter:blur(10px);white-space:nowrap;z-index:5}
 .x .tag i{width:8px;height:8px;border-radius:4px;background:#7fe0b3;box-shadow:0 0 12px #7fe0b3;display:block}

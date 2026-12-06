@@ -14,7 +14,8 @@
 
   var STORES = {
     ios: null,      // e.g. 'https://apps.apple.com/app/id0000000000'
-    android: null   // e.g. 'https://play.google.com/store/apps/details?id=com.solrasafety.app'
+    // Live since 6 Dec 2026 (founder decision): the current Google Play build.
+    android: 'https://play.google.com/store/apps/details?id=com.solrasafety.app&pcampaignid=web_share'
   };
 
   function platform() {
@@ -44,8 +45,8 @@
       if (!a) return;
       if (STORES[k]) { a.setAttribute('href', STORES[k]); a.hidden = false; }
     });
-    var live = !!(STORES.ios || STORES.android);
+    // The waitlist stays until the iPhone listing exists: it is the iPhone path.
     var soon = document.getElementById('soon');
-    if (soon) soon.hidden = live;
+    if (soon) soon.hidden = !!STORES.ios;
   });
 })();
