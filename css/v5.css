@@ -66,7 +66,7 @@ body.dark{background:#0d1d18}
 .pa .pt{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
 .pa .pn{flex:1;min-width:0}.pa .pn b{display:block;font-size:16px;font-weight:700}.pa .pn span{display:block;font-size:13.5px;color:#5a6e67;margin-top:1px}
 .pa .pp{font-size:15px;font-weight:800;color:#3F5F58;padding:0 6px;direction:ltr}
-.pa.done .pn b{color:#7A9790;text-decoration:line-through}
+.pa.done .pn b{color:#56716B;text-decoration:line-through}
 .pa .pk{width:26px;height:26px;border-radius:13px;background:#2f9e74;display:grid;place-items:center;flex:none}
 .w{position:relative;background:#f6fcfa;color:#14302a;font-family:'Hanken Grotesk',sans-serif;overflow:hidden}
 .w[dir=rtl]{font-family:'Cairo','Hanken Grotesk',sans-serif}

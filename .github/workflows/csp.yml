@@ -18,3 +18,5 @@ jobs:
           node-version: '20'
       - name: Every page has a current CSP
         run: node .github/scripts/csp.js
+      - name: Every Google Play link matches /get/get.js
+        run: node .github/scripts/check-store-links.js
