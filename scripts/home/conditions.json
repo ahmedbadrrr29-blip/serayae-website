@@ -1,0 +1,118 @@
+[
+ {
+  "key": "fatigue",
+  "label": "Energy & fatigue",
+  "names": [
+   "ME/CFS (chronic fatigue syndrome)",
+   "Long COVID",
+   "Chronic fatigue"
+  ]
+ },
+ {
+  "key": "pain",
+  "label": "Pain, joints & connective tissue",
+  "names": [
+   "Fibromyalgia",
+   "hEDS",
+   "Rheumatoid arthritis",
+   "Hypermobility spectrum disorder",
+   "Psoriatic arthritis",
+   "Ankylosing spondylitis",
+   "Chronic pain",
+   "Arthritis",
+   "Osteoarthritis"
+  ]
+ },
+ {
+  "key": "heart",
+  "label": "Heart & circulation",
+  "names": [
+   "POTS"
+  ]
+ },
+ {
+  "key": "autoimmune",
+  "label": "Autoimmune",
+  "names": [
+   "Lupus",
+   "Sjögren's disease",
+   "Scleroderma",
+   "Myasthenia gravis"
+  ]
+ },
+ {
+  "key": "brain",
+  "label": "Brain & nerves",
+  "names": [
+   "Multiple sclerosis",
+   "Migraine",
+   "CTE or traumatic brain injury",
+   "Parkinson's disease",
+   "Epilepsy",
+   "FND",
+   "Peripheral neuropathy",
+   "Cluster headaches",
+   "Narcolepsy"
+  ]
+ },
+ {
+  "key": "gut",
+  "label": "Gut & digestion",
+  "names": [
+   "IBS",
+   "IBD",
+   "Crohn's disease",
+   "Ulcerative colitis",
+   "Coeliac disease",
+   "Gastroparesis",
+   "GERD or acid reflux",
+   "SIBO"
+  ]
+ },
+ {
+  "key": "allergy",
+  "label": "Allergy, immune & breathing",
+  "names": [
+   "MCAS",
+   "Histamine intolerance",
+   "Asthma"
+  ]
+ },
+ {
+  "key": "womens",
+  "label": "Women's health",
+  "names": [
+   "Endometriosis",
+   "PCOS",
+   "PMDD"
+  ]
+ },
+ {
+  "key": "hormones",
+  "label": "Thyroid & diabetes",
+  "names": [
+   "Hashimoto's",
+   "Graves' disease",
+   "Type 1 diabetes",
+   "Type 2 diabetes"
+  ]
+ },
+ {
+  "key": "mental",
+  "label": "Mental health",
+  "names": [
+   "Anxiety",
+   "Depression"
+  ]
+ },
+ {
+  "key": "skin",
+  "label": "Skin",
+  "names": [
+   "Eczema",
+   "Psoriasis",
+   "Hidradenitis suppurativa",
+   "Rosacea"
+  ]
+ }
+]
