@@ -134,7 +134,7 @@
    * repoint the origin with no script execution needed.
    * .github/scripts/check-api-origin.js enforces the single assignment.
    */
-  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  var API_BASE = 'https://api.serayae.me/api';
 
   /**
    * The opt-out. Sends the token the visitor is already holding.

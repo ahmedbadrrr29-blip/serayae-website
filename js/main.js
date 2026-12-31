@@ -6,7 +6,7 @@
   /* The one waitlist lives in Serayae's own database (backend /api/waitlist,
      founder decision 26 Nov 2026). The origin is checked by
      .github/scripts/check-api-origin.js. */
-  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  var API_BASE = 'https://api.serayae.me/api';
   var WL_ENDPOINT = API_BASE + '/waitlist/join';
   var WL_TIMEOUT = 8000;
   var KEY = 'serayae.waitlist';

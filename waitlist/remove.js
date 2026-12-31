@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  var API_BASE = 'https://api.serayae.me/api';
   var TIMEOUT_MS = 10000;
 
   var COPY = {
