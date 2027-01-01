@@ -99,12 +99,11 @@ const TARGETS = ['invite/invite.js', 'invite/redeem.js', 'track/track.js', 'js/m
 /**
  * The only hosts this site may talk to.
  *
- * Add `api.serayae.me` here in the SAME commit that repoints the three files.
+ * A new host is added here in the SAME commit that repoints the files.
  * Do not add a staging host — use a local build, which is the rule #7 set.
  */
 const ALLOWED_HOSTS = [
-  'serayae-api-01118af29270.herokuapp.com', // Heroku app `serayae-api`, EU region
-  'api.serayae.me', // reserved for the custom-domain cutover
+  'api.serayae.me', // our server on AWS, Frankfurt
 ];
 
 const errors = [];

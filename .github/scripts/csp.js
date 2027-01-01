@@ -21,7 +21,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const API = 'https://serayae-api-01118af29270.herokuapp.com';
+const API = 'https://api.serayae.me';
 const GSAP = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/';
 const MARK = 'data-csp="sprint4"';
 

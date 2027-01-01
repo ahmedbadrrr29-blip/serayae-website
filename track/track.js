@@ -31,7 +31,7 @@
   // The API origin is FIXED and assigned exactly once (see
   // .github/scripts/check-api-origin.js). Never reintroduce an origin override:
   // #7 removed a `?api=` parameter that handed tracking tokens to any host.
-  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  var API_BASE = 'https://api.serayae.me/api';
 
   var POLL_MS = 15000;          // how often to re-check while the page is open
   var POLL_CEILING_MS = 120000; // backoff ceiling after repeated failures

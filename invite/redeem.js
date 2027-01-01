@@ -26,7 +26,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://serayae-api-01118af29270.herokuapp.com/api';
+  var API_BASE = 'https://api.serayae.me/api';
   var TOKEN_RE = /^[a-z0-9]{16,64}$/i;
   var CODE_RE = /^[0-9]{4,8}$/;
 
